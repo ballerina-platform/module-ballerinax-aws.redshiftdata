@@ -36,6 +36,8 @@ public type ConnectionConfig record {|
     aws:Region|string region;
     aws:EndpointConfig endpoint?;
     Cluster|WorkGroup dbAccessConfig?;
+    // Shared client settings: proxy, secureSocket, timeout, retryConfig and poolConfig
+    *aws:ClientConfig;
 |};
 
 # Represents the configuration details required for connecting to an Amazon Redshift cluster.

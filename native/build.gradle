@@ -38,10 +38,29 @@ dependencies {
     implementation group: 'io.ballerina.stdlib', name: 'time-native', version: "${stdlibTimeVersion}"
     implementation group: 'software.amazon.awssdk', name: 'redshiftdata', version: "${awsJavaSdkVersion}"
     implementation group: 'io.ballerina.lib', name: 'aws-native', version: "${stdlibAwsVersion}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.3'
 }
 
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        showStackTraces = true
+        showStandardStreams = true
+        events "failed"
+        exceptionFormat "full"
+    }
+    jacoco {
+        enabled = true
+        destinationFile = layout.buildDirectory.file("coverage-reports/jacoco.exec").get().asFile
+        includeNoLocationClasses = true
+        excludes = ['jdk.internal.*']
+    }
 }
 
 spotbugsMain {
@@ -76,6 +95,7 @@ checkstyle {
 }
 
 checkstyleMain.dependsOn ':checkstyle:downloadCheckstyleRuleFiles'
+checkstyleTest.dependsOn ':checkstyle:downloadCheckstyleRuleFiles'
 
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

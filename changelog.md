@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Added
+- Add the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` client settings to `ConnectionConfig` by including the shared `aws:ClientConfig` record. They apply to the Redshift Data client and the STS/SSO calls of the assume-role, web identity and SSO credential options.
+- Bundle `commons-codec`, which the SDK's HTTP client needs for proxy authentication.
+
+### Changed
+- Require Ballerina Swan Lake Update 13 (2201.13.0) or later.
+- Upgrade the AWS SDK for Java to 2.42.0 and `ballerinax/aws` to 1.2.0.
+
 ## [2.0.0] - 2026-08-18
 
 This release revamps the connector's authentication and region configuration to use the shared

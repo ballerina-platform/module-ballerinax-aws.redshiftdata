@@ -3,7 +3,7 @@
 _Authors_: @ayeshLK \
 _Reviewers_: @ThisaruGuruge @chathushkaayash \
 _Created_: 2025/02/27 \
-_Updated_: 2026/08/10 \
+_Updated_: 2026/12/11 \
 _Edition_: Swan Lake 
 
 ## Introduction
@@ -41,7 +41,7 @@ The `redshiftdata:Client` object represents an AWS Redshift Data API client.
 
 ### 2.1. Configurations
 
-- `ConnectionConfig` record represents the connection configuration related to AWS Redshift Data API.
+- `ConnectionConfig` record represents the connection configuration related to AWS Redshift Data API, including the shared `aws:ClientConfig` client settings.
 
 ```ballerina
 public type ConnectionConfig record {|
@@ -54,8 +54,12 @@ public type ConnectionConfig record {|
     # The database access configurations for the Redshift Data API 
     # which can be overridden in the individual `execute` and `batchExecute` requests
     Cluster|WorkGroup dbAccessConfig?;
+    # Shared client settings: proxy, secureSocket, timeout, retryConfig and poolConfig
+    *aws:ClientConfig;
 |};
 ```
+
+The `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` settings come from the shared `aws:ClientConfig` record and are all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig`, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings. Invalid values are returned as a `redshiftdata:Error` at initialization. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for details. Requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
 
 Authentication, region, and endpoint resolution are provided by the shared [`ballerinax/aws`](https://central.ballerina.io/ballerinax/aws/latest) package, so the connector behaves identically to the other AWS connectors in this area.
 

@@ -151,6 +151,32 @@ Use the following command to compile and run the Ballerina program.
 bal run
 ```
 
+## Network and TLS settings
+
+> **Note:** Requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
+
+`ConnectionConfig` also accepts the shared client settings of the [`ballerinax/aws`](https://central.ballerina.io/ballerinax/aws/latest) package (`aws:ClientConfig`), all optional. They apply to the Redshift Data client and, when `auth` is an `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig`, to the STS/SSO calls made by the credential provider. With `auth:DEFAULT_CREDENTIALS`, the SDK's default credential chain makes its own calls without these settings:
+
+| Field | Type | Description |
+|---|---|---|
+| `proxy` | `aws:ProxyConfig` | Forward proxy (`host`, `port`, optional `userName` and `password`) |
+| `secureSocket` | `aws:ClientSecureSocket` | TLS settings: `cert` is added to the default trust anchors, `key` is the client identity for mutual TLS, `verifyHostName`, and `enable` (`false` trusts every certificate; for development only) |
+| `timeout` | `decimal` | Connection and read timeout in seconds |
+| `retryConfig` | `aws:RetryConfig` | Retry `count`, `interval`, `maxWaitInterval` and `statusCodes` |
+| `poolConfig` | `aws:PoolConfig` | HTTP connection pool limits |
+
+```ballerina
+redshiftdata:Client redshiftdata = check new ({
+    region: aws:US_EAST_1,
+    auth: auth:DEFAULT_CREDENTIALS,
+    proxy: {host: "proxy.internal", port: 3128, userName: "user", password: "pass"},
+    secureSocket: {cert: "/path/to/proxy-ca.pem"},
+    timeout: 30
+});
+```
+
+Invalid values (for example an out-of-range proxy port, an unreadable certificate file or a negative timeout) are returned as a `redshiftdata:Error` at initialization. Setting `secureSocket.enable` to `false` disables certificate checks and logs a warning. See the [`ballerinax/aws` specification](https://github.com/ballerina-platform/module-ballerinax-aws/blob/master/docs/spec/spec.md) for the full details of each setting.
+
 ## Examples
 
 The `aws.redshiftdata` connector provides practical examples illustrating usage in various scenarios. Explore these [examples](https://github.com/ballerina-platform/module-ballerinax-aws.redshiftdata/tree/main/examples).

@@ -18,6 +18,7 @@
 
 package io.ballerina.lib.aws.redshiftdata;
 
+import io.ballerina.lib.aws.ClientConfigUtils;
 import io.ballerina.lib.aws.EndpointConfigUtils;
 import io.ballerina.lib.aws.auth.ProviderFactory;
 import io.ballerina.runtime.api.Environment;
@@ -66,11 +67,12 @@ public class NativeClientAdaptor {
         return null;
     }
 
-    private static RedshiftDataClient buildRedshiftDataClient(ConnectionConfig connectionConfig) {
+    static RedshiftDataClient buildRedshiftDataClient(ConnectionConfig connectionConfig) {
         RedshiftDataClientBuilder builder = RedshiftDataClient.builder()
                 .region(connectionConfig.region())
                 .credentialsProvider(connectionConfig.credentialsProvider());
         EndpointConfigUtils.applyEndpointConfig(builder, connectionConfig.endpointConfig());
+        ClientConfigUtils.applyClientConfig(builder, connectionConfig.settings());
         return builder.build();
     }
 

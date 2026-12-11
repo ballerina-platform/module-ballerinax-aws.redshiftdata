@@ -138,6 +138,9 @@ dependencies {
     externalJars(group: 'org.apache.httpcomponents', name: 'httpclient', version: "${apacheHttpClientVersion}") {
         transitive = false
     }
+    externalJars(group: 'commons-codec', name: 'commons-codec', version: "${commonsCodecVersion}") {
+        transitive = false
+    }
     externalJars(group: 'org.reactivestreams', name: 'reactive-streams', version: "${reactiveStreamsVersion}") {
         transitive = false
     }
@@ -150,6 +153,7 @@ task updateTomlFiles {
         newConfig = newConfig.replace("@aws.sdk.version@", project.awsJavaSdkVersion)
         newConfig = newConfig.replace("@apache.httpcore.version@", project.apacheHttpCoreVersion)
         newConfig = newConfig.replace("@apache.httpclient.version@", project.apacheHttpClientVersion)
+        newConfig = newConfig.replace("@commons.codec.version@", project.commonsCodecVersion)
         newConfig = newConfig.replace("@reactivestreams.version@", project.reactiveStreamsVersion)
         ballerinaTomlFile.text = newConfig
     }

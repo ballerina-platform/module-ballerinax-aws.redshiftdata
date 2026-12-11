@@ -18,6 +18,7 @@
 
 package io.ballerina.lib.aws.redshiftdata;
 
+import io.ballerina.lib.aws.ClientSettings;
 import io.ballerina.lib.aws.auth.ProviderFactory;
 import io.ballerina.runtime.api.utils.StringUtils;
 import io.ballerina.runtime.api.values.BMap;
@@ -42,20 +43,29 @@ import static io.ballerina.lib.aws.redshiftdata.Cluster.CLUSTER_ID;
  * @param credentialsProvider The credentials provider resolved from the configured auth.
  * @param endpointConfig      The endpoint options; {@code null} when not configured.
  * @param dbAccessConfig      The database access configurations for the Redshift Data API.
+ * @param settings            The shared {@code aws:ClientConfig} settings (proxy, secureSocket, timeout,
+ *                            retryConfig, poolConfig).
  */
 public record ConnectionConfig(Region region, AwsCredentialsProvider credentialsProvider,
-                               BMap<BString, Object> endpointConfig, Object dbAccessConfig) {
+                               BMap<BString, Object> endpointConfig, Object dbAccessConfig,
+                               ClientSettings settings) {
     static final BString CONNECTION_CONFIG_DB_ACCESS_CONFIG = StringUtils.fromString("dbAccessConfig");
     private static final BString CONNECTION_CONFIG_REGION = StringUtils.fromString("region");
     private static final BString CONNECTION_CONFIG_AUTH_CONFIG = StringUtils.fromString("auth");
     private static final BString CONNECTION_CONFIG_ENDPOINT = StringUtils.fromString("endpoint");
 
     public ConnectionConfig(BMap<BString, Object> bConnectionConfig) {
+        this(bConnectionConfig, ClientSettings.from(bConnectionConfig));
+    }
+
+    // The settings are validated first, and the credential provider's STS/SSO calls use them too.
+    private ConnectionConfig(BMap<BString, Object> bConnectionConfig, ClientSettings settings) {
         this(
                 getRegion(bConnectionConfig),
-                ProviderFactory.buildProvider(bConnectionConfig.get(CONNECTION_CONFIG_AUTH_CONFIG)),
+                ProviderFactory.buildProvider(bConnectionConfig.get(CONNECTION_CONFIG_AUTH_CONFIG), settings),
                 getEndpointConfig(bConnectionConfig),
-                getDbAccessConfig(bConnectionConfig)
+                getDbAccessConfig(bConnectionConfig),
+                settings
         );
     }
 
